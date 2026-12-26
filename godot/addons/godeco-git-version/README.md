@@ -1,6 +1,7 @@
 # Godeco Git Version
 
 Godeco Git Version is an editor plugin that registers a `GitVersion` autoload.
+Its development project targets Godot 4.8.
 When the game starts locally, the autoload derives the development version from Git and applies it to `ProjectSettings` inside the game process.
 Projects do not need to provide runtime integration.
 The autoload uses the concrete runtime script path so fresh imports do not depend on an existing UID cache during bootstrap.

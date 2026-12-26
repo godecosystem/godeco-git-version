@@ -59,6 +59,18 @@ func _run() -> void:
 		_finish(original_value, original_version, "Export cleanup changed the unrelated autoload or project version.")
 		return
 
+	ProjectSettings.set_setting(AUTOLOAD_SETTING, 42)
+	export_plugin._export_begin(PackedStringArray(), false, "", 0)
+	if ProjectSettings.get_setting(AUTOLOAD_SETTING) != 42 or ProjectSettings.get_setting(VERSION_SETTING) != expected_version:
+		export_plugin._export_end()
+		_finish(original_value, original_version, "Export did not preserve the invalid autoload and set the version.")
+		return
+	export_plugin._export_end()
+	if ProjectSettings.get_setting(AUTOLOAD_SETTING) != 42 or ProjectSettings.get_setting(VERSION_SETTING) != ORIGINAL_TEST_VERSION:
+		_finish(original_value, original_version, "Export cleanup changed the invalid autoload or project version.")
+		return
+	ProjectSettings.set_setting(AUTOLOAD_SETTING, OTHER_AUTOLOAD_VALUE)
+
 	ProjectSettings.set_setting(VERSION_SETTING, null)
 	if ProjectSettings.has_setting(VERSION_SETTING):
 		_finish(original_value, original_version, "Could not remove the version setting for the export probe.")

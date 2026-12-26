@@ -21,6 +21,10 @@ func _exit_tree() -> void:
 		_export_plugin = null
 	var autoload_setting: String = "autoload/%s" % AUTOLOAD_NAME
 	if ProjectSettings.has_setting(autoload_setting):
-		var configured_path: String = String(ProjectSettings.get_setting(autoload_setting)).trim_prefix("*")
+		var configured_value: Variant = ProjectSettings.get_setting(autoload_setting)
+		if not configured_value is String:
+			push_error("Git Version: autoload/GitVersion must be a String.")
+			return
+		var configured_path: String = configured_value.trim_prefix("*")
 		if configured_path == AUTOLOAD_PATH:
 			remove_autoload_singleton(AUTOLOAD_NAME)

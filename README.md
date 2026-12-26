@@ -1,9 +1,11 @@
 # Godeco Git Version
 
 This standalone project contains the addon in [godot/addons/godeco-git-version](godot/addons/godeco-git-version/README.md).
-It is a local development project and has not been published.
+The first addon release has not yet been published.
 
 ## Testing
+
+The **Test and build** workflow runs on pushes and pull requests, runs the probes, and uploads an addon ZIP.
 
 With Godot 4.8 on `PATH`, import the project and run its probes:
 

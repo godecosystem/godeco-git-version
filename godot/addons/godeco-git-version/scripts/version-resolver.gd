@@ -43,6 +43,7 @@ static func resolve() -> String:
 static func parse_untagged(description: String) -> String:
 	var regex := RegEx.new()
 	if regex.compile(UNTAGGED_PATTERN) != OK:
+		push_error("Git Version: could not compile the untagged version pattern.")
 		return ""
 	var result := regex.search(description)
 	if result == null:
@@ -54,6 +55,7 @@ static func parse_untagged(description: String) -> String:
 static func parse_describe(description: String) -> String:
 	var regex := RegEx.new()
 	if regex.compile(DESCRIBE_PATTERN) != OK:
+		push_error("Git Version: could not compile the tagged version pattern.")
 		return ""
 	var result := regex.search(description)
 	if result == null:

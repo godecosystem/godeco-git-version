@@ -28,10 +28,14 @@ func _export_begin(
 
 	if not ProjectSettings.has_setting(AUTOLOAD_SETTING):
 		return
-	var configured_path: String = String(ProjectSettings.get_setting(AUTOLOAD_SETTING)).trim_prefix("*")
+	var configured_value: Variant = ProjectSettings.get_setting(AUTOLOAD_SETTING)
+	if not configured_value is String:
+		push_error("Git Version: autoload/GitVersion must be a String.")
+		return
+	var configured_path: String = configured_value.trim_prefix("*")
 	if configured_path != AUTOLOAD_PATH:
 		return
-	_autoload_value = ProjectSettings.get_setting(AUTOLOAD_SETTING)
+	_autoload_value = configured_value
 	_removed_autoload = true
 	ProjectSettings.set_setting(AUTOLOAD_SETTING, null)
 
