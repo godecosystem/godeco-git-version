@@ -1,41 +1,64 @@
 # Godeco Git Version
 
-Godeco Git Version is an editor plugin that registers a `GitVersion` autoload.
-Its development project targets Godot 4.8.
-When the game starts locally, the autoload derives the development version from Git and applies it to `ProjectSettings` inside the game process.
-Projects do not need to provide runtime integration.
-The autoload uses the concrete runtime script path so fresh imports do not depend on an existing UID cache during bootstrap.
+Godeco Git Version derives project versions from the host project's Git repository.
+It supports Godot 4.8 and provides configurable display formats for editor runs, debug exports, and release exports.
 
 ## Installation
 
 1. Copy `addons/godeco-git-version` into the project.
 2. Enable **Godeco Git Version** in **Project > Project Settings > Plugins**.
+3. Optionally, copy `addons/godeco-git-version/default.config.tres` to `res://godeco-git-version.config.tres` and edit its formats in the Inspector.
+   To use another location, set **Godecosystem > Git Version > Config Path** in Project Settings.
+   If the configured resource is missing, the addon warns and uses its bundled defaults.
+
+Existing `godeco/git_version/config_path` values remain supported when the new setting is absent; `godecosystem/git_version/config_path` takes precedence when both exist.
+
+The resource has three format fields:
+
+| Field | Default | Example |
+| --- | --- | --- |
+| Editor Format | `{version}-editor-{platform}+{commit}{dirty}` | `1.2.3-editor-windows+fd1afde` |
+| Debug Format | `{version}-debug-{platform}+{commit}{dirty}` | `1.2.3-debug-windows+fd1afde` |
+| Release Format | `{version}` | `1.2.3` |
+
+Available placeholders are `{version}` for the numeric Git tag, `{commit}` for the abbreviated commit hash, `{platform}` for the target platform, `{distance}` for commits since the tag, and `{dirty}` for `.dirty` when tracked files have changed, or an empty string otherwise.
+Editor runs use the host platform; exports use the target platform.
+Unknown placeholders and invalid configuration resources are reported as errors.
+Formats are display strings and are not automatically validated as semantic versions.
 
 ## Version resolution
 
 The addon reads the Git repository containing the host Godot project, not the addon's repository.
-Version tags are optional:
+Tags named `vMAJOR.MINOR.PATCH` provide the numeric version.
+Commits after a tag use that tag's version as their baseline.
+Without a matching tag, the numeric version is `0.0.0`.
+Release exports warn if the project is untagged, has commits after its tag, or has tracked changes.
+Git must be available to resolve the commit; resolution failures are reported rather than inventing a commit.
 
-- Tags named `vMAJOR.MINOR.PATCH` provide a release baseline.
-- An exact clean tag becomes `MAJOR.MINOR.PATCH`.
-- Later commits become `MAJOR.MINOR.PATCH-dev.N+COMMIT`.
-- Without a valid version tag, the current commit becomes `0.0.0-dev+COMMIT`.
-- Dirty worktrees append `.dirty` to the build metadata.
-- If Git or commit information is unavailable, the addon falls back to the version already in ProjectSettings.
+The numeric version is stored in `application/config/version`, which Godot and platform exporters require.
+The formatted display version is stored separately and can be read in both editor runs and exports:
 
-Stable Git tags are the persistent version source.
-For local runs, the addon updates the running game process without changing the editor's ProjectSettings value.
+```gdscript
+var display_version: String = ProjectSettings.get_setting("godeco/git_version/full_version")
+```
+
+Code that previously displayed `application/config/version` should use the full version setting if it needs the build label or commit.
+Local runs update the running game process without changing the editor's Project Settings.
 
 ## Exports
 
-At export time, the plugin resolves the host project's version and temporarily sets `application/config/version` in the editor process so the exported project includes it.
-After export, it restores the editor's previous value without writing the change to `project.godot`.
-The exported version does not require Git or a runtime autoload.
+The export plugin resolves the numeric and display versions and temporarily updates Project Settings so both values are embedded in the exported project.
+After export, it restores the editor's previous settings without writing them to `project.godot`.
+Exported games do not need Git or the config resource to read the embedded values.
 
-The plugin removes its autoload from exported project settings and skips files under `res://addons/godeco-git-version/`.
+Godot's export-plugin callback cannot cancel an export.
+If Git or configuration resolution fails, the addon reports an error and does not replace the version settings, but Godot may still produce an export.
+Release automation should treat such errors as failures.
+
+The plugin removes its autoload from exported project settings and skips the config resource and files under `res://addons/godeco-git-version/`.
 Disabling the plugin also removes the autoload when it still points to the addon's runtime script.
 Godot's compiled-script export stage can bypass per-resource callbacks for enabled editor plugins; for production exports, consider exporting from a temporary project copy that physically omits the addon and its autoload entry.
-If exporting from a copy that omits the addon, set the version in that copy before exporting.
+If exporting from a copy that omits the addon, set both version settings in that copy before exporting.
 
 ## Testing
 

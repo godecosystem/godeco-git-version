@@ -7,7 +7,15 @@ const DESCRIBE_PATTERN: String = "^v(\\d+\\.\\d+\\.\\d+)-(\\d+)-g([0-9a-f]+)(-di
 const UNTAGGED_PATTERN: String = "^([0-9a-f]{4,64})(-dirty)?$"
 
 
-static func resolve() -> String:
+class VersionInfo extends RefCounted:
+	var version: String = "0.0.0"
+	var commit: String = ""
+	var distance: int = 0
+	var dirty: bool = false
+	var has_tag: bool = false
+
+
+static func resolve_info() -> VersionInfo:
 	var output: Array[String] = []
 	var exit_code: int = OS.execute(
 		"git",
@@ -19,9 +27,9 @@ static func resolve() -> String:
 		true
 	)
 	if exit_code == 0 and not output.is_empty():
-		var parsed: String = parse_describe(output[0].strip_edges())
-		if not parsed.is_empty():
-			return parsed
+		var tagged: VersionInfo = parse_info(output[0].strip_edges(), true)
+		if tagged != null:
+			return tagged
 
 	output.clear()
 	exit_code = OS.execute(
@@ -34,41 +42,56 @@ static func resolve() -> String:
 		true
 	)
 	if exit_code == 0 and not output.is_empty():
-		var parsed: String = parse_untagged(output[0].strip_edges())
-		if not parsed.is_empty():
-			return parsed
-	return String(ProjectSettings.get_setting(VERSION_SETTING, "0.0.0"))
+		var untagged: VersionInfo = parse_info(output[0].strip_edges(), false)
+		if untagged != null:
+			return untagged
+	push_error("Git Version: could not resolve a Git commit for the project.")
+	return null
+
+
+static func parse_info(description: String, tagged: bool) -> VersionInfo:
+	var regex := RegEx.new()
+	var pattern: String = DESCRIBE_PATTERN if tagged else UNTAGGED_PATTERN
+	if regex.compile(pattern) != OK:
+		push_error("Git Version: could not compile the Git description pattern.")
+		return null
+	var result := regex.search(description)
+	if result == null:
+		return null
+	var info := VersionInfo.new()
+	info.has_tag = tagged
+	if tagged:
+		info.version = result.get_string(1)
+		info.distance = result.get_string(2).to_int()
+		info.commit = result.get_string(3)
+		info.dirty = not result.get_string(4).is_empty()
+	else:
+		info.commit = result.get_string(1)
+		info.dirty = not result.get_string(2).is_empty()
+	return info
+
+
+static func resolve() -> String:
+	var info: VersionInfo = resolve_info()
+	if info == null:
+		return String(ProjectSettings.get_setting(VERSION_SETTING, "0.0.0"))
+	return _legacy_version(info)
 
 
 static func parse_untagged(description: String) -> String:
-	var regex := RegEx.new()
-	if regex.compile(UNTAGGED_PATTERN) != OK:
-		push_error("Git Version: could not compile the untagged version pattern.")
-		return ""
-	var result := regex.search(description)
-	if result == null:
-		return ""
-	var dirty_suffix: String = ".dirty" if not result.get_string(2).is_empty() else ""
-	return "0.0.0-dev+%s%s" % [result.get_string(1), dirty_suffix]
+	var info: VersionInfo = parse_info(description, false)
+	return _legacy_version(info) if info != null else ""
 
 
 static func parse_describe(description: String) -> String:
-	var regex := RegEx.new()
-	if regex.compile(DESCRIBE_PATTERN) != OK:
-		push_error("Git Version: could not compile the tagged version pattern.")
-		return ""
-	var result := regex.search(description)
-	if result == null:
-		return ""
+	var info: VersionInfo = parse_info(description, true)
+	return _legacy_version(info) if info != null else ""
 
-	var version: String = result.get_string(1)
-	var distance: int = result.get_string(2).to_int()
-	var commit: String = result.get_string(3)
-	var dirty: bool = not result.get_string(4).is_empty()
-	if distance == 0 and not dirty:
-		return version
 
-	var metadata: String = commit
-	if dirty:
-		metadata += ".dirty"
-	return "%s-dev.%d+%s" % [version, distance, metadata]
+static func _legacy_version(info: VersionInfo) -> String:
+	if info.has_tag and info.distance == 0 and not info.dirty:
+		return info.version
+	var metadata: String = info.commit + (".dirty" if info.dirty else "")
+	if info.has_tag:
+		return "%s-dev.%d+%s" % [info.version, info.distance, metadata]
+	return "0.0.0-dev+%s" % metadata

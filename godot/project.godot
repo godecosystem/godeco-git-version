@@ -12,3 +12,7 @@ GitVersion="*res://addons/godeco-git-version/scripts/runtime-version.gd"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godeco-git-version/plugin.cfg")
+
+[godecosystem]
+
+git_version/config_path="res://godeco-git-version.config.tres"

@@ -1,17 +1,15 @@
 @tool
 extends EditorExportPlugin
 
-const VERSION_RESOLVER: Script = preload("res://addons/godeco-git-version/scripts/version-resolver.gd")
+const Resolver = preload("res://addons/godeco-git-version/scripts/version-resolver.gd")
+const Builder = preload("res://addons/godeco-git-version/scripts/version-builder.gd")
 const VERSION_SETTING: String = "application/config/version"
 const ADDON_PREFIX: String = "res://addons/godeco-git-version/"
 const AUTOLOAD_SETTING: String = "autoload/GitVersion"
 const AUTOLOAD_PATH: String = "res://addons/godeco-git-version/scripts/runtime-version.gd"
 
-var _autoload_value: Variant
-var _removed_autoload: bool = false
-var _version_value: String
-var _had_version_value: bool = false
-var _version_overridden: bool = false
+var _original_values: Dictionary = {}
+var _absent_settings: PackedStringArray = []
 
 
 func _get_name() -> String:
@@ -19,12 +17,12 @@ func _get_name() -> String:
 
 
 func _export_begin(
-	_features: PackedStringArray,
-	_is_debug: bool,
+	features: PackedStringArray,
+	is_debug: bool,
 	_path: String,
 	_flags: int
 ) -> void:
-	_override_version()
+	_override_version(features, is_debug)
 
 	if not ProjectSettings.has_setting(AUTOLOAD_SETTING):
 		return
@@ -33,40 +31,51 @@ func _export_begin(
 		push_error("Git Version: autoload/GitVersion must be a String.")
 		return
 	var configured_path: String = configured_value.trim_prefix("*")
-	if configured_path != AUTOLOAD_PATH:
-		return
-	_autoload_value = configured_value
-	_removed_autoload = true
-	ProjectSettings.set_setting(AUTOLOAD_SETTING, null)
+	if configured_path == AUTOLOAD_PATH:
+		_override_setting(AUTOLOAD_SETTING, null)
 
 
 func _export_end() -> void:
-	if _removed_autoload:
-		ProjectSettings.set_setting(AUTOLOAD_SETTING, _autoload_value)
-		_autoload_value = null
-		_removed_autoload = false
-	if _version_overridden:
-		if _had_version_value:
-			ProjectSettings.set_setting(VERSION_SETTING, _version_value)
-		else:
-			ProjectSettings.set_setting(VERSION_SETTING, null)
-		_version_value = ""
-		_had_version_value = false
-		_version_overridden = false
+	for setting: String in _original_values:
+		ProjectSettings.set_setting(setting, _original_values[setting])
+	for setting: String in _absent_settings:
+		ProjectSettings.set_setting(setting, null)
+	_original_values.clear()
+	_absent_settings.clear()
 
 
-func _override_version() -> void:
-	_had_version_value = ProjectSettings.has_setting(VERSION_SETTING)
-	if _had_version_value:
-		var current_value: Variant = ProjectSettings.get_setting(VERSION_SETTING)
-		if not current_value is String:
-			push_error("Git Version: application/config/version must be a String.")
-			return
-		_version_value = current_value
-	_version_overridden = true
-	ProjectSettings.set_setting(VERSION_SETTING, VERSION_RESOLVER.resolve())
+func _override_version(features: PackedStringArray, is_debug: bool) -> void:
+	var config := Builder.load_config()
+	if config == null:
+		return
+	var info := Resolver.resolve_info()
+	if info == null:
+		return
+	var build: String = "debug" if is_debug else "release"
+	var full_version: String = Builder.format_version(info, config, build, Builder.export_platform(features))
+	if full_version.is_empty():
+		return
+	if not is_debug and not info.has_tag:
+		push_warning("Git Version: release export has no version tag; using 0.0.0.")
+	elif not is_debug and info.distance > 0:
+		push_warning("Git Version: release export is %d commits past version tag v%s." % [
+			info.distance, info.version,
+		])
+	if not is_debug and info.dirty:
+		push_warning("Git Version: release export uses a dirty worktree.")
+	_override_setting(VERSION_SETTING, info.version)
+	_override_setting(Builder.FULL_VERSION_SETTING, full_version)
+
+
+func _override_setting(setting: String, value: Variant) -> void:
+	if ProjectSettings.has_setting(setting):
+		_original_values[setting] = ProjectSettings.get_setting(setting)
+	else:
+		_absent_settings.append(setting)
+	ProjectSettings.set_setting(setting, value)
 
 
 func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
-	if path.begins_with(ADDON_PREFIX):
+	var config_path: Variant = Builder.config_path_value()
+	if path.begins_with(ADDON_PREFIX) or (config_path is String and path == config_path):
 		skip()
