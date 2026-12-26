@@ -1,0 +1,26 @@
+@tool
+extends EditorPlugin
+
+const VersionExportPlugin := preload("res://addons/godeco-git-version/scripts/version-export-plugin.gd")
+const AUTOLOAD_NAME: String = "GitVersion"
+const AUTOLOAD_PATH: String = "res://addons/godeco-git-version/scripts/runtime-version.gd"
+
+var _export_plugin: EditorExportPlugin
+
+
+func _enter_tree() -> void:
+	if not ProjectSettings.has_setting("autoload/%s" % AUTOLOAD_NAME):
+		add_autoload_singleton(AUTOLOAD_NAME, AUTOLOAD_PATH)
+	_export_plugin = VersionExportPlugin.new()
+	add_export_plugin(_export_plugin)
+
+
+func _exit_tree() -> void:
+	if _export_plugin != null:
+		remove_export_plugin(_export_plugin)
+		_export_plugin = null
+	var autoload_setting: String = "autoload/%s" % AUTOLOAD_NAME
+	if ProjectSettings.has_setting(autoload_setting):
+		var configured_path: String = String(ProjectSettings.get_setting(autoload_setting)).trim_prefix("*")
+		if configured_path == AUTOLOAD_PATH:
+			remove_autoload_singleton(AUTOLOAD_NAME)
