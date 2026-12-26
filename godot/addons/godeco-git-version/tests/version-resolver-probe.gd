@@ -25,5 +25,19 @@ func _run() -> void:
 			])
 			quit(1)
 			return
+	var untagged_cases: Array[Array] = [
+		["abc1234", "0.0.0-dev+abc1234"],
+		["abc1234-dirty", "0.0.0-dev+abc1234.dirty"],
+		["fatal: not a git repository", ""],
+		["abc1234-invalid", ""],
+	]
+	for test_case: Array in untagged_cases:
+		var actual: String = resolver.parse_untagged(test_case[0])
+		if actual != test_case[1]:
+			push_error("Expected '%s' from untagged description '%s', got '%s'." % [
+				test_case[1], test_case[0], actual,
+			])
+			quit(1)
+			return
 	print("Git version resolver probe passed.")
 	quit()

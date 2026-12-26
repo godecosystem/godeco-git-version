@@ -12,22 +12,29 @@ The autoload uses the concrete runtime script path so fresh imports do not depen
 
 ## Version resolution
 
-Versions are derived from tags named `vMAJOR.MINOR.PATCH`:
+The addon reads the Git repository containing the host Godot project, not the addon's repository.
+Version tags are optional:
 
+- Tags named `vMAJOR.MINOR.PATCH` provide a release baseline.
 - An exact clean tag becomes `MAJOR.MINOR.PATCH`.
 - Later commits become `MAJOR.MINOR.PATCH-dev.N+COMMIT`.
+- Without a valid version tag, the current commit becomes `0.0.0-dev+COMMIT`.
 - Dirty worktrees append `.dirty` to the build metadata.
-- Missing Git information falls back to the version already in ProjectSettings.
+- If Git or commit information is unavailable, the addon falls back to the version already in ProjectSettings.
 
 Stable Git tags are the persistent version source.
-The addon updates only the running game process and never changes the editor's ProjectSettings value.
+For local runs, the addon updates the running game process without changing the editor's ProjectSettings value.
 
 ## Exports
+
+At export time, the plugin resolves the host project's version and temporarily sets `application/config/version` in the editor process so the exported project includes it.
+After export, it restores the editor's previous value without writing the change to `project.godot`.
+The exported version does not require Git or a runtime autoload.
 
 The plugin removes its autoload from exported project settings and skips files under `res://addons/godeco-git-version/`.
 Disabling the plugin also removes the autoload when it still points to the addon's runtime script.
 Godot's compiled-script export stage can bypass per-resource callbacks for enabled editor plugins; for production exports, consider exporting from a temporary project copy that physically omits the addon and its autoload entry.
-If the exported game needs a version, set it in that temporary copy before exporting.
+If exporting from a copy that omits the addon, set the version in that copy before exporting.
 
 ## Testing
 
