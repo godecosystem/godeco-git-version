@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="GodecoGitVersionConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/godeco_git_version/scripts/git_version_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

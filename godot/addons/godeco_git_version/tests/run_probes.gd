@@ -1,6 +1,6 @@
 extends SceneTree
 
-const PROBE_DIRECTORY: String = "res://addons/godeco-git-version/tests"
+const PROBE_DIRECTORY: String = "res://addons/godeco_git_version/tests"
 const PROBE_TIMEOUT_SECONDS: float = 60.0
 
 
@@ -22,7 +22,7 @@ func _run() -> void:
 	var failed: PackedStringArray = []
 	for probe: String in probes:
 		var arguments: PackedStringArray = ["--headless"]
-		if probe == "export-autoload-probe.gd":
+		if probe == "export_autoload_probe.gd":
 			arguments.append("--editor")
 		arguments.append_array([
 			"--path", ProjectSettings.globalize_path("res://"),

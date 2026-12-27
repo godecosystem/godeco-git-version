@@ -1,12 +1,12 @@
 @tool
 extends RefCounted
 
-const Config = preload("res://addons/godeco-git-version/scripts/git-version-config.gd")
-const Resolver = preload("res://addons/godeco-git-version/scripts/version-resolver.gd")
+const Config = preload("res://addons/godeco_git_version/scripts/git_version_config.gd")
+const Resolver = preload("res://addons/godeco_git_version/scripts/version_resolver.gd")
 const CONFIG_PATH_SETTING: String = "godecosystem/git_version/config_path"
 const LEGACY_CONFIG_PATH_SETTING: String = "godeco/git_version/config_path"
-const DEFAULT_CONFIG_PATH: String = "res://godeco-git-version.config.tres"
-const FALLBACK_CONFIG_PATH: String = "res://addons/godeco-git-version/default.config.tres"
+const DEFAULT_CONFIG_PATH: String = "res://godeco_git_version.config.tres"
+const FALLBACK_CONFIG_PATH: String = "res://addons/godeco_git_version/default.config.tres"
 const FULL_VERSION_SETTING: String = "godeco/git_version/full_version"
 
 
@@ -28,12 +28,12 @@ static func load_config() -> Config:
 		value = FALLBACK_CONFIG_PATH
 	var config: Config = load(value) as Config
 	if config == null:
-		push_error("Git Version: configuration must be a GitVersionConfig: %s" % value)
+		push_error("Git Version: configuration must be a GodecoGitVersionConfig: %s" % value)
 	return config
 
 
 static func format_version(
-	info: Resolver.VersionInfo,
+	info: Resolver.GodecoVersionInfo,
 	config: Config,
 	build: String,
 	platform: String

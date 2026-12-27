@@ -21,10 +21,10 @@ jobs:
       - name: Import project
         run: godot --headless --path godot --editor --quit
       - name: Run Git Version probes
-        run: godot --headless --path godot --script res://addons/godeco-git-version/tests/run-probes.gd
+        run: godot --headless --path godot --script res://addons/godeco_git_version/tests/run_probes.gd
       - name: Package addon
         working-directory: godot
-        run: zip -qr "$RUNNER_TEMP/godeco-git-version.zip" addons/godeco-git-version
+        run: zip -qr "$RUNNER_TEMP/godeco-git-version.zip" addons/godeco_git_version
       - uses: actions/upload-artifact@v4
         with:
           name: godeco-git-version-package

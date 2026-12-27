@@ -7,12 +7,12 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
 
-GitVersion="*res://addons/godeco-git-version/scripts/runtime-version.gd"
+GodecoGitVersion="*res://addons/godeco_git_version/scripts/runtime_version.gd"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godeco-git-version/plugin.cfg")
+enabled=PackedStringArray("res://addons/godeco_git_version/plugin.cfg")
 
 [godecosystem]
 
-git_version/config_path="res://godeco-git-version.config.tres"
+git_version/config_path="res://godeco_git_version.config.tres"

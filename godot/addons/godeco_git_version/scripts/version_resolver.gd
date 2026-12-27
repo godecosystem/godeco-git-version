@@ -1,5 +1,5 @@
 @tool
-class_name GitVersionResolver
+class_name GodecoGitVersionResolver
 extends RefCounted
 
 const VERSION_SETTING: String = "application/config/version"
@@ -7,7 +7,7 @@ const DESCRIBE_PATTERN: String = "^v(\\d+\\.\\d+\\.\\d+)-(\\d+)-g([0-9a-f]+)(-di
 const UNTAGGED_PATTERN: String = "^([0-9a-f]{4,64})(-dirty)?$"
 
 
-class VersionInfo extends RefCounted:
+class GodecoVersionInfo extends RefCounted:
 	var version: String = "0.0.0"
 	var commit: String = ""
 	var distance: int = 0
@@ -15,7 +15,7 @@ class VersionInfo extends RefCounted:
 	var has_tag: bool = false
 
 
-static func resolve_info() -> VersionInfo:
+static func resolve_info() -> GodecoVersionInfo:
 	var output: Array[String] = []
 	var exit_code: int = OS.execute(
 		"git",
@@ -27,7 +27,7 @@ static func resolve_info() -> VersionInfo:
 		true
 	)
 	if exit_code == 0 and not output.is_empty():
-		var tagged: VersionInfo = parse_info(output[0].strip_edges(), true)
+		var tagged: GodecoVersionInfo = parse_info(output[0].strip_edges(), true)
 		if tagged != null:
 			return tagged
 
@@ -42,14 +42,14 @@ static func resolve_info() -> VersionInfo:
 		true
 	)
 	if exit_code == 0 and not output.is_empty():
-		var untagged: VersionInfo = parse_info(output[0].strip_edges(), false)
+		var untagged: GodecoVersionInfo = parse_info(output[0].strip_edges(), false)
 		if untagged != null:
 			return untagged
 	push_error("Git Version: could not resolve a Git commit for the project.")
 	return null
 
 
-static func parse_info(description: String, tagged: bool) -> VersionInfo:
+static func parse_info(description: String, tagged: bool) -> GodecoVersionInfo:
 	var regex := RegEx.new()
 	var pattern: String = DESCRIBE_PATTERN if tagged else UNTAGGED_PATTERN
 	if regex.compile(pattern) != OK:
@@ -58,7 +58,7 @@ static func parse_info(description: String, tagged: bool) -> VersionInfo:
 	var result := regex.search(description)
 	if result == null:
 		return null
-	var info := VersionInfo.new()
+	var info := GodecoVersionInfo.new()
 	info.has_tag = tagged
 	if tagged:
 		info.version = result.get_string(1)
@@ -72,23 +72,23 @@ static func parse_info(description: String, tagged: bool) -> VersionInfo:
 
 
 static func resolve() -> String:
-	var info: VersionInfo = resolve_info()
+	var info: GodecoVersionInfo = resolve_info()
 	if info == null:
 		return String(ProjectSettings.get_setting(VERSION_SETTING, "0.0.0"))
 	return _legacy_version(info)
 
 
 static func parse_untagged(description: String) -> String:
-	var info: VersionInfo = parse_info(description, false)
+	var info: GodecoVersionInfo = parse_info(description, false)
 	return _legacy_version(info) if info != null else ""
 
 
 static func parse_describe(description: String) -> String:
-	var info: VersionInfo = parse_info(description, true)
+	var info: GodecoVersionInfo = parse_info(description, true)
 	return _legacy_version(info) if info != null else ""
 
 
-static func _legacy_version(info: VersionInfo) -> String:
+static func _legacy_version(info: GodecoVersionInfo) -> String:
 	if info.has_tag and info.distance == 0 and not info.dirty:
 		return info.version
 	var metadata: String = info.commit + (".dirty" if info.dirty else "")

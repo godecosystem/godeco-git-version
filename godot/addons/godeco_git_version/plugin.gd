@@ -1,10 +1,10 @@
 @tool
 extends EditorPlugin
 
-const VersionExportPlugin := preload("res://addons/godeco-git-version/scripts/version-export-plugin.gd")
-const VersionBuilder := preload("res://addons/godeco-git-version/scripts/version-builder.gd")
-const AUTOLOAD_NAME: String = "GitVersion"
-const AUTOLOAD_PATH: String = "res://addons/godeco-git-version/scripts/runtime-version.gd"
+const VersionExportPlugin := preload("res://addons/godeco_git_version/scripts/version_export_plugin.gd")
+const VersionBuilder := preload("res://addons/godeco_git_version/scripts/version_builder.gd")
+const AUTOLOAD_NAME: String = "GodecoGitVersion"
+const AUTOLOAD_PATH: String = "res://addons/godeco_git_version/scripts/runtime_version.gd"
 
 var _export_plugin: EditorExportPlugin
 
@@ -33,7 +33,7 @@ func _exit_tree() -> void:
 	if ProjectSettings.has_setting(autoload_setting):
 		var configured_value: Variant = ProjectSettings.get_setting(autoload_setting)
 		if not configured_value is String:
-			push_error("Git Version: autoload/GitVersion must be a String.")
+			push_error("Git Version: autoload/GodecoGitVersion must be a String.")
 			return
 		var configured_path: String = configured_value.trim_prefix("*")
 		if configured_path == AUTOLOAD_PATH:

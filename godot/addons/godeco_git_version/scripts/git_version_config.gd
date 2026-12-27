@@ -1,6 +1,6 @@
 @tool
 ## Formats applied to Git-derived versions for each build type.
-class_name GitVersionConfig
+class_name GodecoGitVersionConfig
 extends Resource
 
 ## Display format when running the project from the editor.

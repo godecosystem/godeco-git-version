@@ -1,7 +1,7 @@
 extends Node
 
-const Resolver := preload("res://addons/godeco-git-version/scripts/version-resolver.gd")
-const Builder := preload("res://addons/godeco-git-version/scripts/version-builder.gd")
+const Resolver := preload("res://addons/godeco_git_version/scripts/version_resolver.gd")
+const Builder := preload("res://addons/godeco_git_version/scripts/version_builder.gd")
 const VERSION_SETTING: String = "application/config/version"
 
 

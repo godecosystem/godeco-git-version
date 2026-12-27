@@ -1,8 +1,8 @@
 extends SceneTree
 
-const Resolver = preload("res://addons/godeco-git-version/scripts/version-resolver.gd")
-const Builder = preload("res://addons/godeco-git-version/scripts/version-builder.gd")
-const Config = preload("res://addons/godeco-git-version/scripts/git-version-config.gd")
+const Resolver = preload("res://addons/godeco_git_version/scripts/version_resolver.gd")
+const Builder = preload("res://addons/godeco_git_version/scripts/version_builder.gd")
+const Config = preload("res://addons/godeco_git_version/scripts/git_version_config.gd")
 
 
 func _initialize() -> void:

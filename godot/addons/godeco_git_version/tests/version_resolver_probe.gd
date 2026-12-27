@@ -1,6 +1,6 @@
 extends SceneTree
 
-const RESOLVER_PATH: String = "res://addons/godeco-git-version/scripts/version-resolver.gd"
+const RESOLVER_PATH: String = "res://addons/godeco_git_version/scripts/version_resolver.gd"
 
 
 func _initialize() -> void:

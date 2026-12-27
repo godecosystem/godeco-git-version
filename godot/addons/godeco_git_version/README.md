@@ -5,11 +5,13 @@ It supports Godot 4.8 and provides configurable display formats for editor runs,
 
 ## Installation
 
-1. Copy `addons/godeco-git-version` into the project.
+1. Copy `addons/godeco_git_version` into the project.
 2. Enable **Godeco Git Version** in **Project > Project Settings > Plugins**.
-3. Optionally, copy `addons/godeco-git-version/default.config.tres` to `res://godeco-git-version.config.tres` and edit its formats in the Inspector.
+3. Optionally, copy `addons/godeco_git_version/default.config.tres` to `res://godeco_git_version.config.tres` and edit its formats in the Inspector.
    To use another location, set **Godecosystem > Git Version > Config Path** in Project Settings.
    If the configured resource is missing, the addon warns and uses its bundled defaults.
+
+The plugin installs the `GodecoGitVersion` autoload. When upgrading an existing project, rename its old `GitVersion` autoload to `GodecoGitVersion` and update script references.
 
 Existing `godeco/git_version/config_path` values remain supported when the new setting is absent; `godecosystem/git_version/config_path` takes precedence when both exist.
 
@@ -55,7 +57,7 @@ Godot's export-plugin callback cannot cancel an export.
 If Git or configuration resolution fails, the addon reports an error and does not replace the version settings, but Godot may still produce an export.
 Release automation should treat such errors as failures.
 
-The plugin removes its autoload from exported project settings and skips the config resource and files under `res://addons/godeco-git-version/`.
+The plugin removes its autoload from exported project settings and skips the config resource and files under `res://addons/godeco_git_version/`.
 Disabling the plugin also removes the autoload when it still points to the addon's runtime script.
 Godot's compiled-script export stage can bypass per-resource callbacks for enabled editor plugins; for production exports, consider exporting from a temporary project copy that physically omits the addon and its autoload entry.
 If exporting from a copy that omits the addon, set both version settings in that copy before exporting.
@@ -64,9 +66,9 @@ If exporting from a copy that omits the addon, set both version settings in that
 
 From the standalone project root with Godot 4.8 on `PATH`:
 
-```powershell title="godot/addons/godeco-git-version/tests/run-probes.gd"
+```powershell title="godot/addons/godeco_git_version/tests/run_probes.gd"
 godot --headless --path godot --editor --quit
-godot --headless --path godot --script res://addons/godeco-git-version/tests/run-probes.gd
+godot --headless --path godot --script res://addons/godeco_git_version/tests/run_probes.gd
 ```
 
 The runner executes probes sequentially in isolated Godot processes.

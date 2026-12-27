@@ -1,10 +1,10 @@
 extends SceneTree
 
-const Resolver = preload("res://addons/godeco-git-version/scripts/version-resolver.gd")
-const Builder = preload("res://addons/godeco-git-version/scripts/version-builder.gd")
-const ExportPlugin = preload("res://addons/godeco-git-version/scripts/version-export-plugin.gd")
-const AUTOLOAD_SETTING: String = "autoload/GitVersion"
-const AUTOLOAD_VALUE: String = "*res://addons/godeco-git-version/scripts/runtime-version.gd"
+const Resolver = preload("res://addons/godeco_git_version/scripts/version_resolver.gd")
+const Builder = preload("res://addons/godeco_git_version/scripts/version_builder.gd")
+const ExportPlugin = preload("res://addons/godeco_git_version/scripts/version_export_plugin.gd")
+const AUTOLOAD_SETTING: String = "autoload/GodecoGitVersion"
+const AUTOLOAD_VALUE: String = "*res://addons/godeco_git_version/scripts/runtime_version.gd"
 const OTHER_AUTOLOAD_VALUE: String = "*res://other-runtime.gd"
 const VERSION_SETTING: String = "application/config/version"
 
