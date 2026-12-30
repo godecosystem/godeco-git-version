@@ -19,9 +19,9 @@ The resource has three format fields:
 
 | Field | Default | Example |
 | --- | --- | --- |
-| Editor Format | `{version}-editor-{platform}+{commit}{dirty}` | `1.2.3-editor-windows+fd1afde` |
-| Debug Format | `{version}-debug-{platform}+{commit}{dirty}` | `1.2.3-debug-windows+fd1afde` |
-| Release Format | `{version}` | `1.2.3` |
+| Editor Format | `{version}-{platform}[editor]+{commit}{dirty}` | `1.2.3-windows[editor]+fd1afde` |
+| Debug Format | `{version}-{platform}[debug]+{commit}{dirty}` | `1.2.3-windows[debug]+fd1afde` |
+| Release Format | `{version}-{platform}+{commit}` | `1.2.3-windows+fd1afde` |
 
 Available placeholders are `{version}` for the numeric Git tag, `{commit}` for the abbreviated commit hash, `{platform}` for the target platform, `{distance}` for commits since the tag, and `{dirty}` for `.dirty` when tracked files have changed, or an empty string otherwise.
 Editor runs use the host platform; exports use the target platform.
