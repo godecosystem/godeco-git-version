@@ -1,35 +1,54 @@
 ---
 title: Version Formats
-description: Configure display versions for editor runs and exports.
+description: Customize how your game's version label looks in the editor and in exported builds.
 ---
 
-## Create a configuration
+## Configuration file
 
-Copy `res://addons/godeco_git_version/default.config.tres` to `res://godeco_git_version.config.tres` and edit the copy in the Inspector. To use another resource, set **Godecosystem > Git Version > Config Path** in Project Settings.
+Godeco Git Version expects a project-owned `GodecoGitVersionConfig` resource (by default at `res://godeco_git_version.config.tres`) so you can control how your version label looks in the editor and in exported builds.
 
-If the configured resource is missing, the addon warns and uses its bundled default. An existing resource must be a `GodecoGitVersionConfig`. The current `godecosystem/git_version/config_path` setting takes precedence over the legacy `godeco/git_version/config_path` setting.
+<!-- godeco:steps -->
 
-## Format fields
+1. **Create or copy the configuration file**
 
-| Property | Default |
-| --- | --- |
-| `editor_format` | `{version}-{platform}[editor]+{commit}{dirty}` |
-| `debug_format` | `{version}-{platform}[debug]+{commit}{dirty}` |
-| `release_format` | `{version}-{platform}+{commit}` |
+   In Godot's **FileSystem** dock, create a new `GodecoGitVersionConfig` resource and save it as `res://godeco_git_version.config.tres`—or copy `res://addons/godeco_git_version/default.config.tres` there. Keeping your file outside `addons/godeco_git_version` stops addon updates from overwriting your settings.
 
-Editor runs use the editor format and host platform. Exports use the debug or release format and the target platform. For example, an editor run might display `1.2.3-windows[editor]+fd1afde`.
+2. **Edit the formats in the Inspector**
 
-## Placeholders
+   Open `res://godeco_git_version.config.tres` in Godot and edit any of the three format fields in the Inspector.
 
-| Placeholder | Value |
-| --- | --- |
-| `{version}` | Numeric version from the tag, or `0.0.0` |
-| `{commit}` | Abbreviated Git commit hash |
-| `{platform}` | Host or export target platform |
-| `{distance}` | Commits since the resolved tag |
-| `{dirty}` | `.dirty` for tracked changes, otherwise empty |
+3. **Change the file location if you prefer another folder**
 
-Formats are display strings, not automatically validated semantic versions. Empty formats and unknown or malformed placeholders are errors.
+   If you prefer to keep the file somewhere else, open **Project > Project Settings** (turn on **Advanced Settings** if needed) and set **Godecosystem > Git Version > Config Path** (`godecosystem/git_version/config_path`) to your `.tres` or `.res` file.
 
 > [!NOTE]
-> The default release format does not include `{dirty}` or `{distance}`. Release exports still warn about a dirty tree or commits after a tag.
+> If the configured file is missing, the addon logs a warning and falls back to its bundled default (`res://addons/godeco_git_version/default.config.tres`). Any custom resource must use the `GodecoGitVersionConfig` type. If both `godecosystem/git_version/config_path` and the older `godeco/git_version/config_path` setting exist, `godecosystem/git_version/config_path` is used first.
+
+## Build type formats
+
+The configuration resource has a separate display format for editor runs, debug exports, and release exports:
+
+| Property | Used when | Default format | Example |
+| --- | --- | --- | --- |
+| `editor_format` | Running from the Godot editor | `{version}-{platform}[editor]+{commit}{dirty}` | `1.2.3-windows[editor]+fd1afde` |
+| `debug_format` | Exporting a debug build | `{version}-{platform}[debug]+{commit}{dirty}` | `1.2.3-windows[debug]+fd1afde` |
+| `release_format` | Exporting a release build | `{version}-{platform}+{commit}` | `1.2.3-windows+fd1afde` |
+
+Editor runs use your computer's platform (such as `windows`, `macos`, or `linux`). Exports use the platform you are exporting for (`web`, `android`, `visionos`, `ios`, `windows`, `macos`, `linux`, or `bsd`).
+
+## Format placeholders
+
+Placeholders are words inside curly braces that the addon replaces with live details from Git and Godot:
+
+| Placeholder | Replaced with | Example |
+| --- | --- | --- |
+| `{version}` | Numeric version from the latest `vMAJOR.MINOR.PATCH` tag, or `0.0.0` | `1.2.3` |
+| `{commit}` | Short Git commit ID | `fd1afde` |
+| `{platform}` | Your computer's platform in the editor, or the export target platform | `windows` |
+| `{distance}` | Number of commits since the latest matching version tag | `4` |
+| `{dirty}` | `.dirty` when tracked files have uncommitted edits, otherwise empty | `.dirty` |
+
+Formats are plain display text—the addon does not check whether the result follows Semantic Versioning rules. However, leaving a format empty, using an unknown placeholder, or typing an unmatched `{` or `}` causes an error.
+
+> [!NOTE]
+> The default release format leaves out `{dirty}` and `{distance}` to keep player-facing labels clean. Release exports still warn in Godot's Output panel if tracked files have uncommitted edits or if there are commits after the latest version tag.
